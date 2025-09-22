@@ -1,0 +1,477 @@
+@import "tailwindcss";
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif,
+        "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+        "Noto Color Emoji";
+}
+
+/* Custom styles untuk admin panel */
+.admin-sidebar {
+    transition: transform 0.3s ease-in-out;
+}
+
+.admin-sidebar.mobile-open {
+    transform: translateX(0);
+}
+
+/* Responsive utilities */
+@media (max-width: 640px) {
+    .admin-sidebar {
+        width: 100vw !important;
+        max-width: 280px;
+    }
+}
+
+/* Force visibility of sidebar elements on mobile */
+@media (max-width: 1023px) {
+    .admin-sidebar * {
+        visibility: visible !important;
+    }
+
+    .admin-sidebar .nav-item {
+        display: flex !important;
+    }
+
+    .admin-sidebar h1 {
+        display: block !important;
+    }
+}
+
+/* Smooth transitions untuk hover states */
+.nav-item {
+    transition: all 0.2s ease-in-out;
+}
+
+.nav-item:hover {
+    transform: translateX(1px);
+}
+
+/* Custom scrollbar untuk dark sidebar */
+.admin-sidebar::-webkit-scrollbar {
+    width: 4px;
+}
+
+.admin-sidebar::-webkit-scrollbar-track {
+    background: #374151;
+}
+
+.admin-sidebar::-webkit-scrollbar-thumb {
+    background: #6b7280;
+    border-radius: 2px;
+}
+
+.admin-sidebar::-webkit-scrollbar-thumb:hover {
+    background: #9ca3af;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1023px) {
+    .admin-sidebar {
+        width: 16rem !important;
+        transform: translateX(-100%);
+        z-index: 50;
+        position: fixed !important;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        background-color: #1f2937 !important;
+    }
+
+    .admin-sidebar.mobile-open {
+        transform: translateX(0);
+    }
+
+    /* Ensure main content doesn't get margin on mobile */
+    #main-content {
+        margin-left: 0 !important;
+    }
+
+    /* Force sidebar content to be visible on mobile */
+    .admin-sidebar .sidebar-text {
+        opacity: 1 !important;
+        width: auto !important;
+        overflow: visible !important;
+    }
+
+    /* Reset collapsed styles on mobile */
+    .admin-sidebar.collapsed {
+        width: 16rem !important;
+    }
+
+    .admin-sidebar.collapsed .nav-item {
+        justify-content: flex-start !important;
+        padding: 0.75rem 1rem !important;
+        width: auto !important;
+        height: auto !important;
+    }
+
+    .admin-sidebar.collapsed .nav-item svg {
+        margin-right: 0.75rem !important;
+        width: 1.25rem !important;
+        height: 1.25rem !important;
+    }
+}
+
+/* Desktop sidebar toggle animations */
+@media (min-width: 1024px) {
+    .admin-sidebar {
+        width: 16rem !important; /* 256px default */
+        transition: width 0.3s ease-in-out, transform 0.3s ease-in-out;
+    }
+
+    #main-content {
+        transition: margin-left 0.3s ease-in-out;
+    }
+
+    /* Sidebar collapsed state (icon-only) */
+    .admin-sidebar.collapsed {
+        width: 4.5rem !important; /* 72px - lebih lebar biar icon pas */
+    }
+
+    .admin-sidebar.collapsed .sidebar-text {
+        opacity: 0;
+        pointer-events: none;
+        width: 0;
+        overflow: hidden;
+    }
+
+    .admin-sidebar.collapsed .sidebar-toggle {
+        position: absolute;
+        top: 1.25rem;
+        right: -0.75rem;
+        background-color: #374151;
+        border: 2px solid #1f2937;
+        border-radius: 50%;
+        width: 1.75rem;
+        height: 1.75rem;
+        padding: 0;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        z-index: 60;
+    }
+
+    .admin-sidebar.collapsed .sidebar-toggle:hover {
+        background-color: #4b5563;
+        transform: scale(1.05);
+    }
+
+    /* Adjust nav padding when collapsed */
+    .admin-sidebar.collapsed nav {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+    }
+
+    .admin-sidebar.collapsed .nav-item {
+        justify-content: center;
+        padding: 0.75rem;
+        margin: 0.25rem auto;
+        width: 3rem;
+        height: 3rem;
+        display: flex;
+        align-items: center;
+    }
+
+    .admin-sidebar.collapsed .nav-item svg {
+        margin-right: 0;
+        width: 1.25rem;
+        height: 1.25rem;
+        flex-shrink: 0;
+    }
+
+    /* Header adjustment when collapsed */
+    .admin-sidebar.collapsed .flex.items-center.justify-between {
+        justify-content: center;
+        position: relative;
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+
+    /* Logo button pas collapsed */
+    .admin-sidebar.collapsed #logo-toggle-button {
+        margin: 0 auto;
+        cursor: pointer;
+        position: relative;
+    }
+
+    .admin-sidebar.collapsed #logo-toggle-button::after {
+        content: "Click to expand";
+        position: absolute;
+        left: 100%;
+        top: 50%;
+        transform: translateY(-50%);
+        margin-left: 0.75rem;
+        background-color: #374151;
+        color: white;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+        font-size: 0.75rem;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s;
+        z-index: 70;
+    }
+
+    .admin-sidebar.collapsed #logo-toggle-button:hover::after {
+        opacity: 1;
+    }
+}
+
+/* Loading animation untuk cards */
+.card-loading {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* Better focus states untuk accessibility */
+.focus-ring:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
+}
+
+/* Custom badge styles */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1;
+}
+
+.status-active {
+    background-color: #dcfce7;
+    color: #15803d;
+}
+
+.status-inactive {
+    background-color: #fef2f2;
+    color: #dc2626;
+}
+
+.status-pending {
+    background-color: #fefce8;
+    color: #a16207;
+}
+
+/* Login page styles */
+.login-page {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.login-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.login-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    padding: 40px;
+    width: 100%;
+    max-width: 400px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.login-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.login-header h2 {
+    color: #333;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.login-header p {
+    color: #666;
+    font-size: 14px;
+}
+
+.form-floating {
+    margin-bottom: 20px;
+}
+
+.login-form .form-control {
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    padding: 12px 15px;
+    font-size: 16px;
+    transition: all 0.3s ease;
+}
+
+.login-form .form-control:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+.login-form .form-floating label {
+    color: #666;
+    font-weight: 500;
+}
+
+.btn-login {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 10px;
+    padding: 12px;
+    font-weight: 600;
+    font-size: 16px;
+    color: white;
+    width: 100%;
+    transition: all 0.3s ease;
+    margin-bottom: 20px;
+}
+
+.btn-login:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    color: white;
+}
+
+.btn-login:active {
+    transform: translateY(0);
+}
+
+.remember-forgot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.login-form .form-check-input:checked {
+    background-color: #667eea;
+    border-color: #667eea;
+}
+
+.forgot-password {
+    color: #667eea;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.forgot-password:hover {
+    color: #764ba2;
+    text-decoration: underline;
+}
+
+.divider {
+    text-align: center;
+    margin: 20px 0;
+    position: relative;
+}
+
+.divider::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: #e9ecef;
+}
+
+.divider span {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 0 15px;
+    color: #666;
+    font-size: 14px;
+}
+
+.social-login {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.btn-social {
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    border: 2px solid #e9ecef;
+    background: white;
+    color: #666;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-social:hover {
+    border-color: #667eea;
+    color: #667eea;
+    transform: translateY(-1px);
+}
+
+.login-footer {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.login-footer p {
+    color: #666;
+    font-size: 14px;
+    margin: 0;
+}
+
+.login-footer a {
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.login-footer a:hover {
+    color: #764ba2;
+    text-decoration: underline;
+}
+
+.login-alert {
+    border-radius: 10px;
+    border: none;
+    margin-bottom: 20px;
+}
+
+.login-alert.alert-danger {
+    background: rgba(220, 53, 69, 0.1);
+    color: #dc3545;
+}
+
+.login-alert.alert-success {
+    background: rgba(25, 135, 84, 0.1);
+    color: #198754;
+}
+
+@media (max-width: 480px) {
+    .login-card {
+        padding: 30px 20px;
+        margin: 10px;
+    }
+    
+    .login-header h2 {
+        font-size: 24px;
+    }
+}
